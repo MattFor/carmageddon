@@ -1,6 +1,6 @@
 # Details
 
-[Dethrace](https://github.com/dethrace-labs/dethrace) is the code of Carmageddon, rebuilt from the original program. [armac911/Carmageddon-Android-Port](https://github.com/armac911/Carmageddon-Android-Port) builds it for 64-bit ARM. `carmageddon-build` takes a fixed commit of that port, applies `android/port.patch`, adds the save backup and packs your data files. It runs as native code, without a translator.
+[Dethrace](https://github.com/dethrace-labs/dethrace) is the code of Carmageddon, rebuilt from the original program. [armac911/Carmageddon-Android-Port](https://github.com/armac911/Carmageddon-Android-Port) builds it for 64-bit ARM. `carmageddon-build` takes a fixed commit of that port, applies `android/port.patch`, adds the save backup and packs the data files. It runs as native code, without a translator.
 
 ## Data files
 
@@ -13,6 +13,12 @@
 
 `carmageddon-pack-data` makes them. It keeps the folders `DATA` and `MUSIC` and leaves the DOS programs out. When one game is not in the APK, its start opens the page of the port that imports a ZIP or a GOG installer.
 
+## The ready APK
+
+Each release has `carmageddon.apk`, the same app without game data. GitHub Actions builds it with `carmageddon-build --no-data`. `carmageddon-source.tar.gz` beside it is the patched source of the port.
+
+The ready APK has the signature of the releases. A self-built APK has the signature of its builder's key. Android does not install one over the other: back up the save, remove the app, install the other APK and restore the save.
+
 ## Options
 
 | Variable           | Default                      | Use                                             |
@@ -23,16 +29,16 @@
 | `JOBS`             | one for each processor       | compiler jobs                                   |
 | `KEYSTORE`         | made on first use            | the signing key; `none` leaves the APK unsigned |
 | `KEY_ALIAS`        | `port`                       | the name of the key in the keystore             |
-| `KEY_PASS_FILE`    | none                         | a file with the password of your keystore       |
+| `KEY_PASS_FILE`    | none                         | a file with the password of the keystore        |
 | `EDITION_VERSION`  | newest release               | the version after `MattFor Edition` in the app  |
 
-The key is in `~/.local/share/carmageddon-tools/key.jks`. Keep it: Android installs an update only when it has the same signature. Without the key you must remove the app, and that deletes its progress.
+The key is in `~/.local/share/carmageddon-tools/key.jks`. Keep it: Android installs an update only when it has the same signature. Without the key, an update needs the removal of the app, and that deletes its progress.
 
 ## What the patch changes
 
 - The icon starts the game. On the first start it unpacks the data and shows the progress.
 - The settings page of the port moved to the menu of the icon. It shows `MattFor Edition` and its version.
-- The picture fills the screen, and the limit is 120 frames per second. You can change both in the settings.
+- The picture fills the screen, and the limit is 120 frames per second. The settings change both.
 - The menus of the game fill the height of the screen.
 - Buttons, counters and dials keep a distance from the screen edges: 44 dp at the sides, or the camera cutout when it is wider, and 14 dp at the top and bottom. The dials and the power-up icons move off the touch controls.
 - A touch at the very edge still reaches the control beside it.

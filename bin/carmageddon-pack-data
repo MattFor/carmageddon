@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# carmageddon-pack-data: repackage your PC Carmageddon or Splat Pack archive/folder into a clean ZIP for Carmageddon Android Port (Dethrace).
+# carmageddon-pack-data: repackage a PC Carmageddon or Splat Pack archive/folder into a clean ZIP for Carmageddon Android Port (Dethrace).
 set -euo pipefail
 
 usage() {

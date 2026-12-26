@@ -65,4 +65,10 @@ echo private >"$tmp/data/notes.txt"
 if "$build" "$tmp/data" 2>/dev/null; then fail 'went on after git failed'; fi
 [[ $(ls "$tmp/work/data") == carmageddon-original-data.zip ]] || fail 'wrong files for the package'
 grep -q clone "$tmp/git.log" || fail 'good input was refused'
+
+# no data: an old data file does not get into the package
+rm "$tmp/git.log"
+if "$build" --no-data 2>/dev/null; then fail 'went on after git failed'; fi
+[[ -z $(ls "$tmp/work/data") ]] || fail 'game data in the package without data'
+grep -q clone "$tmp/git.log" || fail '--no-data was refused'
 echo ok

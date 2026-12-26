@@ -20,7 +20,7 @@ index 55ddfe1..c71194b 100644
          targetSdkVersion 35
 -        versionCode 32
 -        versionName "0.9.7"
-+        versionCode 38
++        versionCode((System.getenv("EDITION_VERSION") ?: "0.0.1").tokenize(".").inject(0) { code, part -> code * 1000 + part.toInteger() })
 +        versionName System.getenv("EDITION_VERSION") ?: "dev"
  
          externalNativeBuild {
@@ -414,7 +414,7 @@ index b311e9c..7f25a4a 100644
          });
 -        LinearLayout rail=new LinearLayout(this);rail.setOrientation(LinearLayout.VERTICAL);
 -        rail.setPadding(dp(16),dp(18),dp(16),dp(14));rail.setBackgroundColor(0xff111318);
-+        rail.setOrientation(LinearLayout.VERTICAL);rail.setBackgroundColor(0xff111318);
++        rail.setOrientation(LinearLayout.VERTICAL);rail.setBackgroundColor(0xff111318);rail.setPadding(dp(16),dp(18),dp(16),dp(14)); // Android 11 sends no insets here
          TextView mark=text("CARMA",25,TEXT,true); mark.setLetterSpacing(.1f);rail.addView(mark);
 -        TextView sub=text("ANDROID  /  "+BuildConfig.VERSION_NAME,10,MUTED,true);sub.setLetterSpacing(.1f);rail.addView(sub);
 +        TextView sub=text("ANDROID  /  "+BuildConfig.VERSION_NAME,14,MUTED,true);rail.addView(sub);
@@ -441,7 +441,7 @@ index b311e9c..7f25a4a 100644
          View divider=new View(this);divider.setBackgroundColor(LINE);shell.addView(divider,new LinearLayout.LayoutParams(dp(1),-1));
          ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);
 -        body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(dp(26),dp(20),dp(26),dp(22));
-+        body.setOrientation(LinearLayout.VERTICAL);
++        body.setOrientation(LinearLayout.VERTICAL);body.setPadding(dp(26),dp(20),dp(26),dp(22));
          scroll.addView(body);shell.addView(scroll,new LinearLayout.LayoutParams(0,-1,1));
          setContentView(shell);shell.requestApplyInsets();showPage(page);
      }
@@ -485,7 +485,7 @@ index b311e9c..7f25a4a 100644
          TextView title=text("CARMAGEDDON",34,TEXT,true);title.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD));
          title.setPadding(0,dp(8),0,0);body.addView(title);
 -        body.addView(text("Your next race starts here.",14,MUTED,false));
-+        body.addView(text("Your next race starts here.",15,MUTED,false));
++        body.addView(text("The next race starts here.",15,MUTED,false));
          LinearLayout launch=card();
          gameButton=button("",false);gameButton.setOnClickListener(v->chooseGame());launch.addView(gameButton);
 -        status=text("",14,TEXT,true);launch.addView(status);
@@ -499,7 +499,7 @@ index b311e9c..7f25a4a 100644
          importButton=button("Import game ZIP or GOG installer",false);importButton.setOnClickListener(v->pickData());launch.addView(importButton);
 -        note(launch,"Choose Carmageddon or Splat Pack, then select your game ZIP or supported GOG offline installer EXE. DATA, MUSIC and matching support files are found automatically. Game content is not included.");
 -        TextView about=text("Powered by Dethrace  •  Version "+BuildConfig.VERSION_NAME,11,MUTED,false);about.setPadding(0,dp(15),0,0);body.addView(about);
-+        if(!StartActivity.isPacked(this,GameContent.ORIGINAL)&&!StartActivity.isPacked(this,GameContent.SPLAT))note(launch,"Choose Carmageddon or Splat Pack, then select your game ZIP or supported GOG offline installer EXE. DATA, MUSIC and matching support files are found automatically. Game content is not included.");
++        if(!StartActivity.isPacked(this,GameContent.ORIGINAL)&&!StartActivity.isPacked(this,GameContent.SPLAT))note(launch,"Choose Carmageddon or Splat Pack, then select the game ZIP or supported GOG offline installer EXE. DATA, MUSIC and matching support files are found automatically. Game content is not included.");
 +        TextView about=text("MattFor Edition v"+BuildConfig.VERSION_NAME+"  •  Based on Carmageddon Android Port 0.9.7 by AndroGaming.com  •  Powered by Dethrace",14,MUTED,false);about.setPadding(0,dp(15),0,0);body.addView(about);
          update();
      }
@@ -790,6 +790,28 @@ index 3294a46..d9993e2 100644
                  }
                  break;
              case MotionEvent.ACTION_UP:
+diff --git a/android/app/src/main/java/com/dethrace/android/UiLanguage.java b/android/app/src/main/java/com/dethrace/android/UiLanguage.java
+index 44ea0ae..f20cc00 100644
+--- a/android/app/src/main/java/com/dethrace/android/UiLanguage.java
++++ b/android/app/src/main/java/com/dethrace/android/UiLanguage.java
+@@ -16,7 +16,7 @@ final class UiLanguage {
+         STRINGS.put("Choose your language here. English is the default, regardless of your phone language.",new String[]{"Elige el idioma aquí. El inglés es el predeterminado, independientemente del idioma del teléfono.","Scegli qui la lingua. L'inglese è la lingua predefinita, indipendentemente dalla lingua del telefono.","Choisissez la langue ici. L'anglais est utilisé par défaut, quelle que soit la langue du téléphone."});
+         STRINGS.put("Launcher changes immediately. Game text changes on the next Play. Original voices and videos are preserved. Some artwork and untranslated text remain in English.",new String[]{"El lanzador cambia inmediatamente. El texto del juego cambia al pulsar Jugar. Se conservan las voces y los vídeos originales. Algunas imágenes y textos siguen en inglés.","Il launcher cambia subito. Il testo del gioco cambia al prossimo Avvio. Voci e video originali vengono conservati. Alcune immagini e testi restano in inglese.","Le lanceur change immédiatement. Le texte du jeu change au prochain lancement. Les voix et vidéos originales sont conservées. Certains textes et images restent en anglais."});
+         STRINGS.put("Exit the current game before changing language.",new String[]{"Sal del juego antes de cambiar el idioma.","Esci dal gioco prima di cambiare lingua.","Quittez la partie avant de changer de langue."});
+-        STRINGS.put("Your next race starts here.",new String[]{"Tu próxima carrera empieza aquí.","La tua prossima gara inizia qui.","Votre prochaine course commence ici."});
++        STRINGS.put("The next race starts here.",new String[]{"Tu próxima carrera empieza aquí.","La tua prossima gara inizia qui.","Votre prochaine course commence ici."});
+         STRINGS.put("CLASSIC CHAOS. BACK ON THE ROAD.",new String[]{"CAOS CLÁSICO. DE VUELTA A LA CARRETERA.","IL CAOS CLASSICO TORNA IN STRADA.","LE CHAOS CLASSIQUE REPREND LA ROUTE."});
+         STRINGS.put("PLAY  ›",new String[]{"JUGAR  ›","AVVIA  ›","JOUER  ›"});
+         STRINGS.put("PLAY {game}  ›",new String[]{"JUGAR {game}  ›","AVVIA {game}  ›","JOUER {game}  ›"});
+@@ -24,7 +24,7 @@ final class UiLanguage {
+         STRINGS.put("Import game ZIP or GOG installer",new String[]{"Importar ZIP o instalador de GOG","Importa ZIP o installer GOG","Importer un ZIP ou un installateur GOG"});
+         STRINGS.put("Import {game} ZIP or GOG installer",new String[]{"Importar ZIP o instalador de GOG de {game}","Importa ZIP o installer GOG di {game}","Importer le ZIP ou l'installateur GOG de {game}"});
+         STRINGS.put("Import {game} data to begin",new String[]{"Importa los datos de {game} para empezar","Importa i dati di {game} per iniziare","Importez les données de {game} pour commencer"});
+-        STRINGS.put("Choose Carmageddon or Splat Pack, then select your game ZIP or supported GOG offline installer EXE. DATA, MUSIC and matching support files are found automatically. Game content is not included.",new String[]{"Elige Carmageddon o Splat Pack y selecciona un ZIP del juego o un instalador EXE sin conexión de GOG compatible. DATA, MUSIC y los archivos de soporte se detectan automáticamente. El contenido del juego no está incluido.","Scegli Carmageddon o Splat Pack, poi seleziona lo ZIP del gioco o un installer EXE offline GOG compatibile. DATA, MUSIC e i file di supporto vengono trovati automaticamente. I contenuti del gioco non sono inclusi.","Choisissez Carmageddon ou Splat Pack, puis un ZIP du jeu ou un installateur EXE hors ligne GOG compatible. DATA, MUSIC et les fichiers complémentaires sont détectés automatiquement. Les données du jeu ne sont pas incluses."});
++        STRINGS.put("Choose Carmageddon or Splat Pack, then select the game ZIP or supported GOG offline installer EXE. DATA, MUSIC and matching support files are found automatically. Game content is not included.",new String[]{"Elige Carmageddon o Splat Pack y selecciona un ZIP del juego o un instalador EXE sin conexión de GOG compatible. DATA, MUSIC y los archivos de soporte se detectan automáticamente. El contenido del juego no está incluido.","Scegli Carmageddon o Splat Pack, poi seleziona lo ZIP del gioco o un installer EXE offline GOG compatibile. DATA, MUSIC e i file di supporto vengono trovati automaticamente. I contenuti del gioco non sono inclusi.","Choisissez Carmageddon ou Splat Pack, puis un ZIP du jeu ou un installateur EXE hors ligne GOG compatible. DATA, MUSIC et les fichiers complémentaires sont détectés automatiquement. Les données du jeu ne sont pas incluses."});
+         STRINGS.put("Choose game",new String[]{"Elegir juego","Scegli gioco","Choisir le jeu"});
+         STRINGS.put(" — Installed",new String[]{" — Instalado"," — Installato"," — Installé"});
+         STRINGS.put(" — Import needed",new String[]{" — Importación necesaria"," — Importazione necessaria"," — Importation requise"});
 diff --git a/android/app/src/main/res/mipmap-anydpi/icon.xml b/android/app/src/main/res/mipmap-anydpi/icon.xml
 new file mode 100644
 index 0000000..0e5c55b
