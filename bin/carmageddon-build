@@ -9,7 +9,7 @@ carmageddon-build DATA_DIR [OUT.apk]
 carmageddon-build --no-data [OUT.apk]
   DATA_DIR   the folder with carmageddon-original-data.zip, carmageddon-splatpack-data.zip or both;
              carmageddon-pack-data makes them
-  --no-data  an app without game data: its first start asks for a data ZIP or a GOG installer
+  --no-data  an app without game data: its first start asks for a data ZIP
   OUT.apk    default: carmageddon-VERSION.apk in this folder
 
 ANDROID_HOME=DIR        Android SDK: platform android-35, build-tools 36.0.0, cmake 3.22.1
@@ -83,7 +83,7 @@ if [[ ! -f src/android/app/jni/SDL/CMakeLists.txt ]]; then
 fi
 
 export CMAKE_BUILD_PARALLEL_LEVEL=${JOBS:-$(nproc)}
-# the reader of GOG installers, which the import page needs
+# the reader of installers, which the import page needs
 [[ $1 != --no-data ]] || ANDROID_NDK_HOME=${ANDROID_NDK_HOME:-$ANDROID_HOME/ndk/27.2.12479018} \
     CARMA_BUILD_JOBS=$CMAKE_BUILD_PARALLEL_LEVEL bash src/android/scripts/setup-importer.sh
 (cd src/android && bash ./gradlew --no-daemon "--max-workers=$CMAKE_BUILD_PARALLEL_LEVEL" -Dorg.gradle.jvmargs=-Xmx2g \

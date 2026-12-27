@@ -11,7 +11,7 @@
 | `carmageddon-original-data.zip`  | Carmageddon |
 | `carmageddon-splatpack-data.zip` | Splat Pack  |
 
-`carmageddon-pack-data` makes them. It keeps the folders `DATA` and `MUSIC` and leaves the DOS programs out. When one game is not in the APK, its start opens the page of the port that imports a ZIP or a GOG installer.
+`carmageddon-pack-data` makes them. It keeps the folders `DATA` and `MUSIC` and leaves the DOS programs out. When one game is not in the APK, its start opens the page of the port that imports a ZIP.
 
 ## The ready APK
 

@@ -30,7 +30,7 @@ To build the APK:
 
 ## Install
 
-Download [carmageddon.apk](https://github.com/MattFor/carmageddon/releases/latest/download/carmageddon.apk) and open it on the phone. It holds no game data: its first start asks for a ZIP of the PC copy or a GOG installer.
+Download [carmageddon.apk](https://github.com/MattFor/carmageddon/releases/latest/download/carmageddon.apk) and open it on the phone. It holds no game data: its first start asks for a ZIP of the PC copy.
 
 To build an APK with the game inside:
 

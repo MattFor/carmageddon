@@ -1,5 +1,5 @@
 diff --git a/android/app/build.gradle b/android/app/build.gradle
-index 55ddfe1..c71194b 100644
+index 55ddfe1..5877335 100644
 --- a/android/app/build.gradle
 +++ b/android/app/build.gradle
 @@ -3,20 +3,22 @@ apply plugin: 'com.android.application'
@@ -358,8 +358,21 @@ index 3bf3a51..0cfef99 100644
          }
      };
  
+diff --git a/android/app/src/main/java/com/dethrace/android/GameContent.java b/android/app/src/main/java/com/dethrace/android/GameContent.java
+index 8cd783f..68ea503 100644
+--- a/android/app/src/main/java/com/dethrace/android/GameContent.java
++++ b/android/app/src/main/java/com/dethrace/android/GameContent.java
+@@ -36,7 +36,7 @@ final class GameContent {
+                 GameDataZip.extractDirectory(unpacked,staging,edition);
+                 GameDataZip.deleteTree(unpacked);
+             }else if(first=='P'&&second=='K')GameDataZip.extract(buffered,staging,edition);
+-            else throw new IOException("Choose a game ZIP or supported GOG offline installer EXE");
++            else throw new IOException("Choose a game ZIP");
+             if(destination.exists()||!staging.renameTo(destination))throw new IOException("Cannot install "+label(edition)+" data directory");
+         }catch(IOException|RuntimeException e){
+             try{GameDataZip.deleteTree(staging);GameDataZip.deleteTree(unpacked);}catch(IOException cleanup){e.addSuppressed(cleanup);}
 diff --git a/android/app/src/main/java/com/dethrace/android/GameDataZip.java b/android/app/src/main/java/com/dethrace/android/GameDataZip.java
-index 8410d66..cc5af65 100644
+index 8410d66..9912c4f 100644
 --- a/android/app/src/main/java/com/dethrace/android/GameDataZip.java
 +++ b/android/app/src/main/java/com/dethrace/android/GameDataZip.java
 @@ -7,6 +7,8 @@ import java.util.zip.*;
@@ -381,8 +394,39 @@ index 8410d66..cc5af65 100644
              String layer=selected.getKey();
              String path=entry.getKey();if(!path.startsWith(layer))continue;
              String relative=path.substring(layer.length());
+@@ -135,7 +139,7 @@ public final class GameDataZip {
+                 remaining-=copy(in,out,remaining);
+             }
+         }
+-        if(!isReady(destination,edition))throw new IOException("Incomplete "+GameContent.label(edition)+" data: missing KEYMAP_0.TXT, CARS or race files. Include the matching GOG support files when present.");
++        if(!isReady(destination,edition))throw new IOException("Incomplete "+GameContent.label(edition)+" data: missing KEYMAP_0.TXT, CARS or race files. Include the matching support files when present.");
+     }
+     static long copy(InputStream in,OutputStream out,long limit)throws IOException {
+         long total=0;byte[] buffer=new byte[65536];int n;
+diff --git a/android/app/src/main/java/com/dethrace/android/GogInstaller.java b/android/app/src/main/java/com/dethrace/android/GogInstaller.java
+index ffc460e..86950ed 100644
+--- a/android/app/src/main/java/com/dethrace/android/GogInstaller.java
++++ b/android/app/src/main/java/com/dethrace/android/GogInstaller.java
+@@ -6,7 +6,7 @@ import java.util.concurrent.TimeUnit;
+ /** Reads installer data with bundled innoextract; never executes the Windows EXE. */
+ final class GogInstaller {
+     static void extract(InputStream input,File unpacked,File executable)throws IOException {
+-        if(executable==null||!executable.canExecute())throw new IOException("GOG installer extraction is unavailable in this build. Import a ZIP of the installed game instead.");
++        if(executable==null||!executable.canExecute())throw new IOException("Installer extraction is unavailable in this build. Import a ZIP of the installed game instead.");
+         File installer=File.createTempFile("carma-gog-",".exe",unpacked.getAbsoluteFile().getParentFile());
+         Process process=null;
+         try {
+@@ -28,7 +28,7 @@ final class GogInstaller {
+             }
+             reader.join(2000);
+             if(process.exitValue()!=0){String detail;synchronized(messages){detail=messages.toString().trim();}
+-                throw new IOException("Cannot unpack this GOG installer. Use the complete offline installer; if it needs companion BIN files, import a ZIP of the installed game instead. "+detail);}
++                throw new IOException("Cannot unpack this installer. Import a ZIP of the installed game instead. "+detail);}
+             if(size(unpacked)>GameDataZip.MAX_BYTES)throw new IOException("Installer data exceeds 2 GiB limit");
+         }catch(InterruptedException e){Thread.currentThread().interrupt();throw new IOException("Installer import interrupted",e);}
+         finally {
 diff --git a/android/app/src/main/java/com/dethrace/android/LauncherActivity.java b/android/app/src/main/java/com/dethrace/android/LauncherActivity.java
-index b311e9c..7f25a4a 100644
+index b311e9c..8c504ed 100644
 --- a/android/app/src/main/java/com/dethrace/android/LauncherActivity.java
 +++ b/android/app/src/main/java/com/dethrace/android/LauncherActivity.java
 @@ -40,12 +40,13 @@ public class LauncherActivity extends Activity {
@@ -495,11 +539,12 @@ index b311e9c..7f25a4a 100644
          String aspect="fill".equals(aspectPref)?t("Full screen"):"wide".equals(aspectPref)?"16:9":"4:3";
          note(launch,aspect+"  •  "+t(capitalize(quality))+"  •  "+t("Draw distance")+": "+t(capitalize(distance))+"  •  "+("0".equals(cap)?t("Uncapped"):cap+" FPS"));
 -        play=button("PLAY  ›",true);play.setTextSize(20);play.setOnClickListener(v->startActivity(new Intent(this,DethraceActivity.class)));launch.addView(play);
-+        play=button("PLAY  ›",true);play.setTextSize(20);play.setOnClickListener(v->startActivity(new Intent(this,StartActivity.class)));launch.addView(play);
-         importButton=button("Import game ZIP or GOG installer",false);importButton.setOnClickListener(v->pickData());launch.addView(importButton);
+-        importButton=button("Import game ZIP or GOG installer",false);importButton.setOnClickListener(v->pickData());launch.addView(importButton);
 -        note(launch,"Choose Carmageddon or Splat Pack, then select your game ZIP or supported GOG offline installer EXE. DATA, MUSIC and matching support files are found automatically. Game content is not included.");
 -        TextView about=text("Powered by Dethrace  •  Version "+BuildConfig.VERSION_NAME,11,MUTED,false);about.setPadding(0,dp(15),0,0);body.addView(about);
-+        if(!StartActivity.isPacked(this,GameContent.ORIGINAL)&&!StartActivity.isPacked(this,GameContent.SPLAT))note(launch,"Choose Carmageddon or Splat Pack, then select the game ZIP or supported GOG offline installer EXE. DATA, MUSIC and matching support files are found automatically. Game content is not included.");
++        play=button("PLAY  ›",true);play.setTextSize(20);play.setOnClickListener(v->startActivity(new Intent(this,StartActivity.class)));launch.addView(play);
++        importButton=button("Import game ZIP",false);importButton.setOnClickListener(v->pickData());launch.addView(importButton);
++        if(!StartActivity.isPacked(this,GameContent.ORIGINAL)&&!StartActivity.isPacked(this,GameContent.SPLAT))note(launch,"Choose Carmageddon or Splat Pack, then select the game ZIP. DATA, MUSIC and matching support files are found automatically. Game content is not included.");
 +        TextView about=text("MattFor Edition v"+BuildConfig.VERSION_NAME+"  •  Based on Carmageddon Android Port 0.9.7 by AndroGaming.com  •  Powered by Dethrace",14,MUTED,false);about.setPadding(0,dp(15),0,0);body.addView(about);
          update();
      }
@@ -558,7 +603,7 @@ index b311e9c..7f25a4a 100644
          v.setChecked(getSharedPreferences(store,0).getBoolean(key,fallback));v.setOnCheckedChangeListener((button,checked)->getSharedPreferences(store,0).edit().putBoolean(key,checked).apply());c.addView(v);
      }
      private void pickData(){
-@@ -321,7 +325,7 @@ public class LauncherActivity extends Activity {
+@@ -321,10 +325,10 @@ public class LauncherActivity extends Activity {
      private void update(){
          if(play==null||importButton==null||status==null)return;
          String edition=selectedGame();
@@ -566,7 +611,11 @@ index b311e9c..7f25a4a 100644
 +        boolean ready=root!=null&&(StartActivity.isPacked(this,edition)||GameDataZip.isReady(GameContent.directory(root,edition),edition));
          if(gameButton!=null){gameButton.setText("Game: "+GameContent.label(edition)+"  ›");gameButton.setEnabled(!busy);}
          play.setText("PLAY "+GameContent.label(edition).toUpperCase(java.util.Locale.ROOT)+"  ›");
-         importButton.setText("Import "+GameContent.label(edition)+" ZIP or GOG installer");
+-        importButton.setText("Import "+GameContent.label(edition)+" ZIP or GOG installer");
++        importButton.setText("Import "+GameContent.label(edition)+" ZIP");
+         play.setEnabled(ready&&!busy);play.setAlpha(ready&&!busy?1f:.45f);
+         importButton.setEnabled(root!=null&&!busy&&!ready);importButton.setVisibility(ready?View.GONE:View.VISIBLE);
+         status.setText(busy?"Importing game data… Please wait; large files can take a few minutes.":ready?"●  Ready to race":root==null?"Storage unavailable":"Import "+GameContent.label(edition)+" data to begin");
 diff --git a/android/app/src/main/java/com/dethrace/android/SafeEdge.java b/android/app/src/main/java/com/dethrace/android/SafeEdge.java
 new file mode 100644
 index 0000000..c63d238
@@ -791,10 +840,10 @@ index 3294a46..d9993e2 100644
                  break;
              case MotionEvent.ACTION_UP:
 diff --git a/android/app/src/main/java/com/dethrace/android/UiLanguage.java b/android/app/src/main/java/com/dethrace/android/UiLanguage.java
-index 44ea0ae..f20cc00 100644
+index 44ea0ae..604a232 100644
 --- a/android/app/src/main/java/com/dethrace/android/UiLanguage.java
 +++ b/android/app/src/main/java/com/dethrace/android/UiLanguage.java
-@@ -16,7 +16,7 @@ final class UiLanguage {
+@@ -16,15 +16,15 @@ final class UiLanguage {
          STRINGS.put("Choose your language here. English is the default, regardless of your phone language.",new String[]{"Elige el idioma aquí. El inglés es el predeterminado, independientemente del idioma del teléfono.","Scegli qui la lingua. L'inglese è la lingua predefinita, indipendentemente dalla lingua del telefono.","Choisissez la langue ici. L'anglais est utilisé par défaut, quelle que soit la langue du téléphone."});
          STRINGS.put("Launcher changes immediately. Game text changes on the next Play. Original voices and videos are preserved. Some artwork and untranslated text remain in English.",new String[]{"El lanzador cambia inmediatamente. El texto del juego cambia al pulsar Jugar. Se conservan las voces y los vídeos originales. Algunas imágenes y textos siguen en inglés.","Il launcher cambia subito. Il testo del gioco cambia al prossimo Avvio. Voci e video originali vengono conservati. Alcune immagini e testi restano in inglese.","Le lanceur change immédiatement. Le texte du jeu change au prochain lancement. Les voix et vidéos originales sont conservées. Certains textes et images restent en anglais."});
          STRINGS.put("Exit the current game before changing language.",new String[]{"Sal del juego antes de cambiar el idioma.","Esci dal gioco prima di cambiare lingua.","Quittez la partie avant de changer de langue."});
@@ -803,12 +852,14 @@ index 44ea0ae..f20cc00 100644
          STRINGS.put("CLASSIC CHAOS. BACK ON THE ROAD.",new String[]{"CAOS CLÁSICO. DE VUELTA A LA CARRETERA.","IL CAOS CLASSICO TORNA IN STRADA.","LE CHAOS CLASSIQUE REPREND LA ROUTE."});
          STRINGS.put("PLAY  ›",new String[]{"JUGAR  ›","AVVIA  ›","JOUER  ›"});
          STRINGS.put("PLAY {game}  ›",new String[]{"JUGAR {game}  ›","AVVIA {game}  ›","JOUER {game}  ›"});
-@@ -24,7 +24,7 @@ final class UiLanguage {
-         STRINGS.put("Import game ZIP or GOG installer",new String[]{"Importar ZIP o instalador de GOG","Importa ZIP o installer GOG","Importer un ZIP ou un installateur GOG"});
-         STRINGS.put("Import {game} ZIP or GOG installer",new String[]{"Importar ZIP o instalador de GOG de {game}","Importa ZIP o installer GOG di {game}","Importer le ZIP ou l'installateur GOG de {game}"});
+         STRINGS.put("Game: {game}  ›",new String[]{"Juego: {game}  ›","Gioco: {game}  ›","Jeu : {game}  ›"});
+-        STRINGS.put("Import game ZIP or GOG installer",new String[]{"Importar ZIP o instalador de GOG","Importa ZIP o installer GOG","Importer un ZIP ou un installateur GOG"});
+-        STRINGS.put("Import {game} ZIP or GOG installer",new String[]{"Importar ZIP o instalador de GOG de {game}","Importa ZIP o installer GOG di {game}","Importer le ZIP ou l'installateur GOG de {game}"});
++        STRINGS.put("Import game ZIP",new String[]{"Importar ZIP","Importa ZIP","Importer un ZIP"});
++        STRINGS.put("Import {game} ZIP",new String[]{"Importar ZIP de {game}","Importa ZIP di {game}","Importer le ZIP de {game}"});
          STRINGS.put("Import {game} data to begin",new String[]{"Importa los datos de {game} para empezar","Importa i dati di {game} per iniziare","Importez les données de {game} pour commencer"});
 -        STRINGS.put("Choose Carmageddon or Splat Pack, then select your game ZIP or supported GOG offline installer EXE. DATA, MUSIC and matching support files are found automatically. Game content is not included.",new String[]{"Elige Carmageddon o Splat Pack y selecciona un ZIP del juego o un instalador EXE sin conexión de GOG compatible. DATA, MUSIC y los archivos de soporte se detectan automáticamente. El contenido del juego no está incluido.","Scegli Carmageddon o Splat Pack, poi seleziona lo ZIP del gioco o un installer EXE offline GOG compatibile. DATA, MUSIC e i file di supporto vengono trovati automaticamente. I contenuti del gioco non sono inclusi.","Choisissez Carmageddon ou Splat Pack, puis un ZIP du jeu ou un installateur EXE hors ligne GOG compatible. DATA, MUSIC et les fichiers complémentaires sont détectés automatiquement. Les données du jeu ne sont pas incluses."});
-+        STRINGS.put("Choose Carmageddon or Splat Pack, then select the game ZIP or supported GOG offline installer EXE. DATA, MUSIC and matching support files are found automatically. Game content is not included.",new String[]{"Elige Carmageddon o Splat Pack y selecciona un ZIP del juego o un instalador EXE sin conexión de GOG compatible. DATA, MUSIC y los archivos de soporte se detectan automáticamente. El contenido del juego no está incluido.","Scegli Carmageddon o Splat Pack, poi seleziona lo ZIP del gioco o un installer EXE offline GOG compatibile. DATA, MUSIC e i file di supporto vengono trovati automaticamente. I contenuti del gioco non sono inclusi.","Choisissez Carmageddon ou Splat Pack, puis un ZIP du jeu ou un installateur EXE hors ligne GOG compatible. DATA, MUSIC et les fichiers complémentaires sont détectés automatiquement. Les données du jeu ne sont pas incluses."});
++        STRINGS.put("Choose Carmageddon or Splat Pack, then select the game ZIP. DATA, MUSIC and matching support files are found automatically. Game content is not included.",new String[]{"Elige Carmageddon o Splat Pack y selecciona un ZIP del juego. DATA, MUSIC y los archivos de soporte se detectan automáticamente. El contenido del juego no está incluido.","Scegli Carmageddon o Splat Pack, poi seleziona lo ZIP del gioco. DATA, MUSIC e i file di supporto vengono trovati automaticamente. I contenuti del gioco non sono inclusi.","Choisissez Carmageddon ou Splat Pack, puis un ZIP du jeu. DATA, MUSIC et les fichiers complémentaires sont détectés automatiquement. Les données du jeu ne sont pas incluses."});
          STRINGS.put("Choose game",new String[]{"Elegir juego","Scegli gioco","Choisir le jeu"});
          STRINGS.put(" — Installed",new String[]{" — Instalado"," — Installato"," — Installé"});
          STRINGS.put(" — Import needed",new String[]{" — Importación necesaria"," — Importazione necessaria"," — Importation requise"});

@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Each release has a ready `carmageddon.apk` for 64-bit phones. It holds no game data: the first start imports a ZIP of the PC game or a GOG installer.
+- Each release has a ready `carmageddon.apk` for 64-bit phones. It holds no game data: the first start imports a ZIP of the PC game.
 - `carmageddon-build --no-data` builds the same app.
 
 ### Changed
