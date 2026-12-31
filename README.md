@@ -9,7 +9,7 @@ Build Carmageddon and its Splat Pack from the player's own PC copy as one app fo
 
 ![Four views of the game at the shape of a phone screen: the start of a race, a crash, the cockpit and a race in Splat Pack](docs/images/showcase.png)
 
-The game is by Stainless Games. [Dethrace](https://github.com/dethrace-labs/dethrace) rebuilt its code, and [Carmageddon Android Port](https://github.com/armac911/Carmageddon-Android-Port) by armac911 brought that to Android. This recipe adds a patch to the port and puts the game data in the APK.
+The game is by [Stainless Games](https://www.stainlessgames.com). [Dethrace](https://github.com/dethrace-labs/dethrace) rebuilt its code, and [Carmageddon Android Port](https://github.com/armac911/Carmageddon-Android-Port) by [armac911](https://github.com/armac911) brought that to Android. This recipe adds a patch to the port and puts the game data in the APK.
 
 ## Features
 
