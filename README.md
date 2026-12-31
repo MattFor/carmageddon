@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/MattFor/carmageddon/actions/workflows/ci.yml/badge.svg)](https://github.com/MattFor/carmageddon/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![|](https://img.shields.io/badge/-6e7681?style=flat)
+[![Discord](https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white)](https://discord.gg/T2yNra8A9x)
 
 Build Carmageddon and its Splat Pack from the player's own PC copy as one app for 64-bit Android phones.
 
